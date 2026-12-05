@@ -48,6 +48,8 @@ class User extends Authenticatable
 
     /**
      * Orders processed by this staff member.
+     *
+     * @return HasMany<Order, $this>
      */
     public function orders(): HasMany
     {

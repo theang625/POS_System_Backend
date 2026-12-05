@@ -4,74 +4,75 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 
 class CategoryController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Display a listing of categories.
      */
-    public function index(Request $request)
+    public function index(Request $request): JsonResponse
     {
-        $quary = Category::orderBy('name');
+        $query = Category::orderBy('name');
 
-        if ($request -> boolean('with_counts')){
-            $quary -> withCount('products');
+        if ($request->boolean('with_counts')) {
+            $query->withCount('products');
         }
 
-        return response() -> json($quary -> get());
+        return response()->json($query->get());
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Store a newly created category.
      */
-    public function store(Request $request)
+    public function store(Request $request): JsonResponse
     {
-        $data = $request -> validate([
-            'name' => 'required|string|max:100|unique:categories,name',
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:100', 'unique:categories,name'],
         ]);
 
-        return response() -> json(Category::create($data), 201);
+        return response()->json(Category::create($data), 201);
     }
 
     /**
-     * Display the specified resource.
+     * Display the specified category.
      */
-    public function show(Category $category)
+    public function show(Category $category): JsonResponse
     {
-        return response() -> json($category -> loadCount('products'));
+        return response()->json($category->loadCount('products'));
     }
 
     /**
-     * Update the specified resource in storage.
+     * Update the specified category.
      */
-    public function update(Request $request, Category $category)
+    public function update(Request $request, Category $category): JsonResponse
     {
-        $data = $request -> validate([
+        $data = $request->validate([
             'name' => ['required', 'string', 'max:100', Rule::unique('categories', 'name')->ignore($category->id)],
         ]);
 
-        $category -> update($data);
+        $category->update($data);
 
-        return response() -> json($category);
+        return response()->json($category);
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Remove the specified category if it has no products.
      */
-    public function destroy(Category $category)
+    public function destroy(Category $category): JsonResponse|Response
     {
-        // products.category_id has no cascade, so deleting a used category would crash
-
-        if ($category -> products() -> exists()){
-            return response() -> json([
-                'message' => 'Cannot delete a category that still has products.'
+        // products.category_id uses restrictOnDelete, so return 409 instead of a DB error.
+        if ($category->products()->exists()) {
+            return response()->json([
+                'message' => 'Cannot delete a category that still has products.',
             ], 409);
         }
 
-        $category -> delete();
+        $category->delete();
 
-        return response() -> noContent();
+        return response()->noContent();
     }
 }
