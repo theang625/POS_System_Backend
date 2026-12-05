@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\CustomerDisplayController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\ProductController;
+use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Middleware\EnsureAdminRole;
 use App\Http\Middleware\EnsureUserIsActive;
@@ -25,6 +26,9 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::get('/orders', [OrderController::class, 'index']);
     Route::get('/orders/{order}', [OrderController::class, 'show']);
     Route::post('/orders', [OrderController::class, 'store']);
+
+    Route::get('/reports/summary', [ReportController::class, 'summary']);
+    Route::get('/reports/top-products', [ReportController::class, 'topProducts']);
 
     Route::put('/customer-display', [CustomerDisplayController::class, 'update']);
     Route::post('/customer-display/reset', [CustomerDisplayController::class, 'reset']);

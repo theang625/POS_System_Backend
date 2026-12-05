@@ -14,9 +14,13 @@ class EnsureUserIsActive
     public function handle(Request $request, Closure $next): Response
     {
         if (! $request->user()?->is_active) {
-            return response()->json([
-                'message' => 'Your staff account is disabled.',
-            ], 403);
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Your staff account is disabled.',
+                ], 403);
+            }
+
+            abort(403, 'Your staff account is disabled.');
         }
 
         return $next($request);

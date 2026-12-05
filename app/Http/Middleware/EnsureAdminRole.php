@@ -14,9 +14,13 @@ class EnsureAdminRole
     public function handle(Request $request, Closure $next): Response
     {
         if (! $request->user()?->isAdmin()) {
-            return response()->json([
-                'message' => 'Forbidden. Admin access required.',
-            ], 403);
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Forbidden. Admin access required.',
+                ], 403);
+            }
+
+            abort(403, 'Forbidden. Admin access required.');
         }
 
         return $next($request);
